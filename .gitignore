@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Local settings and secrets (use dotnet user-secrets instead)
+appsettings.*.local.json
+*.pubxml
+*.pubxml.user
+.env
+
+# Uploaded files and misc
+wwwroot/uploads/
+.Rhistory
+.DS_Store
+Thumbs.db

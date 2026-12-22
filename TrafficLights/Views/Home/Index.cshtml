@@ -1,0 +1,137 @@
+@model DetectionViewModel
+@{
+    ViewData["Title"] = "Detect";
+    var count = Model.Predictions.Count;
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-1">Find traffic lights in a photo</h1>
+                <p class="text-muted small mb-4">
+                    Upload a street photo. The image is sent to a Roboflow object detection model
+                    and every traffic light it finds is outlined.
+                </p>
+
+                <form asp-action="Index" method="post" enctype="multipart/form-data" id="detectForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Image" class="form-label"></label>
+                        <input asp-for="Image" type="file" accept="image/jpeg,image/png" class="form-control" />
+                        <span asp-validation-for="Image" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Confidence" class="form-label d-flex justify-content-between">
+                            <span>Minimum confidence</span>
+                            <output id="confidenceValue" class="fw-semibold">@Model.Confidence%</output>
+                        </label>
+                        <input asp-for="Confidence" type="range" min="1" max="99" step="1" class="form-range" />
+                        <div class="form-text">Lower finds more lights but adds false positives.</div>
+                        <span asp-validation-for="Confidence" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100" id="detectButton">
+                        <span class="spinner-border spinner-border-sm me-1 d-none" role="status" aria-hidden="true"></span>
+                        Detect traffic lights
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        @if (Model.HasResult)
+        {
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">@Model.FileName</span>
+                    @if (count > 0)
+                    {
+                        <span class="badge bg-success fs-6">@count traffic light@(count == 1 ? "" : "s") detected</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary fs-6">No traffic light detected</span>
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="detection-frame">
+                        <img src="@Model.ImageDataUrl" alt="Uploaded image" class="img-fluid d-block w-100" />
+                        <svg class="detection-overlay" viewBox="0 0 @Model.ImageWidth @Model.ImageHeight"
+                             preserveAspectRatio="none" aria-hidden="true">
+                            @foreach (var p in Model.Predictions)
+                            {
+                                var stroke = Math.Max(2, Model.ImageWidth / 300);
+                                var fontSize = Math.Max(12, Model.ImageWidth / 55);
+                                var labelY = p.Top > fontSize + 4 ? p.Top - 4 : p.Top + p.Height + fontSize;
+                                <g>
+                                    <rect x="@Prediction.Svg(p.Left)" y="@Prediction.Svg(p.Top)" width="@Prediction.Svg(p.Width)" height="@Prediction.Svg(p.Height)"
+                                          fill="none" stroke="@p.BoxColor" stroke-width="@stroke" rx="3" />
+                                    <text x="@Prediction.Svg(p.Left)" y="@Prediction.Svg(labelY)" fill="@p.BoxColor" font-size="@fontSize" font-weight="600"
+                                          paint-order="stroke" stroke="#fff" stroke-width="@(fontSize / 4)">
+                                        @p.Class @Math.Round(p.Confidence * 100)%
+                                    </text>
+                                </g>
+                            }
+                        </svg>
+                    </div>
+
+                    @if (count > 0)
+                    {
+                        <table class="table table-sm table-hover mt-3 mb-0 small">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Class</th>
+                                    <th class="text-end">Confidence</th>
+                                    <th class="text-end">Centre (x, y)</th>
+                                    <th class="text-end">Size (w &times; h)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < count; i++)
+                                {
+                                    var p = Model.Predictions[i];
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td><span class="swatch" style="background:@p.BoxColor"></span>@p.Class</td>
+                                        <td class="text-end">@Math.Round(p.Confidence * 100)%</td>
+                                        <td class="text-end">@Math.Round(p.X), @Math.Round(p.Y)</td>
+                                        <td class="text-end">@Math.Round(p.Width) &times; @Math.Round(p.Height)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state h-100 d-flex flex-column justify-content-center align-items-center text-center p-5">
+                <span class="brand-light brand-light-lg mb-3" aria-hidden="true"><i></i><i></i><i></i></span>
+                <p class="mb-1 fw-semibold">Your result will appear here</p>
+                <p class="text-muted small mb-0">Boxes, labels and a list of every detection.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const range = document.getElementById('Confidence');
+        const output = document.getElementById('confidenceValue');
+        range.addEventListener('input', () => output.textContent = range.value + '%');
+
+        document.getElementById('detectForm').addEventListener('submit', function () {
+            if (window.jQuery && !$(this).valid()) return;
+            const button = document.getElementById('detectButton');
+            button.disabled = true;
+            button.querySelector('.spinner-border').classList.remove('d-none');
+        });
+    </script>
+}

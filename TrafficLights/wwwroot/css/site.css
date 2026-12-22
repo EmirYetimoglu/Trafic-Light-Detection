@@ -1,0 +1,72 @@
+html {
+  font-size: 15px;
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  background: #f6f7f9;
+}
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 52px;
+  font-size: 0.85rem;
+  background: #fff;
+}
+
+/* Small traffic light used as the logo */
+.brand-light {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 6px;
+  background: #222;
+}
+
+.brand-light i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.brand-light i:nth-child(1) { background: #e3342f; }
+.brand-light i:nth-child(2) { background: #d69e00; }
+.brand-light i:nth-child(3) { background: #1f9d55; }
+
+.brand-light-lg { gap: 5px; padding: 7px; border-radius: 12px; }
+.brand-light-lg i { width: 18px; height: 18px; }
+
+/* Detection result */
+.detection-frame {
+  position: relative;
+  line-height: 0;
+}
+
+.detection-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+
+.empty-state {
+  min-height: 360px;
+  border: 2px dashed #ced4da;
+  border-radius: 0.5rem;
+  background: #fff;
+}

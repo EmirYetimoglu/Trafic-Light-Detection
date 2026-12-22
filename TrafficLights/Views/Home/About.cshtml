@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "How it works";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-3">How it works</h1>
+        <ol class="lh-lg">
+            <li>The photo is uploaded to this ASP.NET Core MVC app and checked (JPG or PNG, max 10 MB).</li>
+            <li>
+                The app sends it, base64-encoded, to the Roboflow hosted inference API
+                (model <code>@ViewData["Model"]</code>) with the chosen minimum confidence.
+            </li>
+            <li>
+                The API returns a list of predictions: the centre point, width, height, class and confidence
+                of every traffic light it found.
+            </li>
+            <li>
+                The page draws each box as an SVG layer over the original image and lists the detections
+                in a table. Nothing is saved on the server.
+            </li>
+        </ol>
+
+        <h2 class="h5 mt-4">Built with</h2>
+        <ul>
+            <li>ASP.NET Core MVC (.NET 8), Razor views, Bootstrap 5</li>
+            <li><code>HttpClient</code> via <code>IHttpClientFactory</code> and <code>System.Text.Json</code></li>
+            <li>Roboflow object detection model trained on traffic light images</li>
+        </ul>
+    </div>
+</div>
